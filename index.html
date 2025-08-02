@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flashcards - Anki Clone</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="app-title">Flashcards</h1>
+                <div class="header-controls">
+                    <button id="theme-toggle" class="btn-icon" title="Alternar tema">🌙</button>
+                    <button id="stats-btn" class="btn-icon" title="Estatísticas">📊</button>
+                    <button id="import-btn" class="btn-icon" title="Importar CSV">📁</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="deck-section">
+                    <h3>Decks</h3>
+                    <div class="deck-list" id="deck-list">
+                        <!-- Decks serão inseridos aqui dinamicamente -->
+                    </div>
+                    <button id="create-deck-btn" class="btn-secondary">+ Novo Deck</button>
+                </div>
+                
+                <div class="study-info">
+                    <div class="card-counts">
+                        <div class="count-item new">
+                            <span class="count" id="new-count">0</span>
+                            <span class="label">Novos</span>
+                        </div>
+                        <div class="count-item review">
+                            <span class="count" id="review-count">0</span>
+                            <span class="label">Revisão</span>
+                        </div>
+                        <div class="count-item total">
+                            <span class="count" id="total-count">0</span>
+                            <span class="label">Total</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Study Area -->
+            <main class="study-area">
+                <!-- Welcome Screen -->
+                <div id="welcome-screen" class="welcome-screen">
+                    <h2>Bem-vindo ao Flashcards</h2>
+                    <p>Selecione um deck para começar a estudar ou importe um novo deck via CSV.</p>
+                    <div class="welcome-actions">
+                        <button id="welcome-import-btn" class="btn-primary">Importar Deck CSV</button>
+                        <button id="welcome-create-btn" class="btn-secondary">Criar Novo Deck</button>
+                    </div>
+                </div>
+
+                <!-- Study Session -->
+                <div id="study-session" class="study-session hidden">
+                    <div class="session-header">
+                        <div class="session-info">
+                            <span id="current-deck-name">Deck Atual</span>
+                            <div class="session-timer">
+                                <span id="session-time">00:00</span>
+                            </div>
+                        </div>
+                        <button id="end-session-btn" class="btn-secondary">Finalizar Sessão</button>
+                    </div>
+
+                    <div class="card-container">
+                        <div id="flashcard" class="flashcard">
+                            <div class="card-content">
+                                <div id="card-front" class="card-side front">
+                                    <div class="card-text" id="front-text">
+                                        <!-- Conteúdo da frente do card -->
+                                    </div>
+                                </div>
+                                <div id="card-back" class="card-side back hidden">
+                                    <div class="card-text" id="back-text">
+                                        <!-- Conteúdo do verso do card -->
+                                    </div>
+                                </div>
+                            </div>
+                            <button id="show-answer-btn" class="btn-primary show-answer-btn">Mostrar Resposta</button>
+                        </div>
+                    </div>
+
+                    <div id="answer-buttons" class="answer-buttons hidden">
+                        <button id="again-btn" class="answer-btn again">Again</button>
+                        <button id="hard-btn" class="answer-btn hard">Hard</button>
+                        <button id="good-btn" class="answer-btn good">Good</button>
+                        <button id="easy-btn" class="answer-btn easy">Easy</button>
+                    </div>
+
+                    <div class="study-progress">
+                        <div class="progress-bar">
+                            <div id="progress-fill" class="progress-fill"></div>
+                        </div>
+                        <div class="progress-text">
+                            <span id="cards-studied">0</span> / <span id="cards-total">0</span> cards estudados
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Create Deck Modal -->
+    <div id="create-deck-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Criar Novo Deck</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="text" id="deck-name-input" placeholder="Nome do deck" class="input-field">
+                <textarea id="deck-description-input" placeholder="Descrição (opcional)" class="input-field"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button id="cancel-create-deck" class="btn-secondary">Cancelar</button>
+                <button id="confirm-create-deck" class="btn-primary">Criar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Import CSV Modal -->
+    <div id="import-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Importar Deck CSV</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="import-info">
+                    <p>Formato esperado: "Frente","Verso","Tags" (opcional)</p>
+                    <p>Suporte a HTML básico e caracteres especiais.</p>
+                </div>
+                <input type="text" id="import-deck-name" placeholder="Nome do deck" class="input-field">
+                <input type="file" id="csv-file-input" accept=".csv" class="file-input">
+                <div id="import-preview" class="import-preview hidden">
+                    <h4>Preview dos cards:</h4>
+                    <div id="preview-content"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="cancel-import" class="btn-secondary">Cancelar</button>
+                <button id="confirm-import" class="btn-primary" disabled>Importar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Modal -->
+    <div id="stats-modal" class="modal hidden">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h3>Estatísticas</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="stats-content">
+                    <!-- Estatísticas serão inseridas aqui -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-primary modal-close">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Modal -->
+    <div id="search-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Buscar Cards</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="text" id="search-input" placeholder="Digite para buscar..." class="input-field">
+                <div id="search-results" class="search-results">
+                    <!-- Resultados da busca -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-primary modal-close">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
